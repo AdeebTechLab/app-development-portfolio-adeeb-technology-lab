@@ -30,7 +30,7 @@ const FAQS = [
 
 export function FaqSection() {
   return (
-    <section id="faq" className="scroll-mt-20 py-16 md:py-20">
+    <section id="faq" className="scroll-mt-20 py-10 md:py-12">
       <div className="container-x">
         <SectionHeading title="Frequently asked questions" text="A few helpful details before we get started." />
         <div className="mt-8 divide-y divide-line border-y border-line">

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { ArrowRight, BadgeCheck, ChevronDown, Quote } from 'lucide-react'
+import { ArrowRight, BadgeCheck, ChevronDown, ChevronRight, Quote } from 'lucide-react'
 import { useContent } from '../../hooks/useContent'
 import { useWhatsApp } from '../../hooks/useWhatsApp'
 import { cn, img, paragraphs, safeUrl } from '../../lib/utils'
@@ -39,7 +39,7 @@ export function Hero() {
 
   return (
     <section className="relative overflow-hidden">
-      <div className="container-x grid items-center gap-12 pb-10 pt-10 md:pb-16 md:pt-14 lg:grid-cols-[1fr_1.05fr] lg:gap-10 lg:pb-20">
+      <div className="container-x grid items-center gap-12 pb-8 pt-10 md:pb-10 md:pt-14 lg:grid-cols-[1fr_1.05fr] lg:gap-10 lg:pb-12">
         <div className="hero-rise max-w-2xl">
           {settings.tagline && <p className="text-sm font-semibold tracking-wide text-accent-text">{settings.tagline}</p>}
           <h1 className="mt-4 text-[2.15rem] font-extrabold leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-[3.3rem]">{settings.heroTitle}</h1>
@@ -91,28 +91,39 @@ export function ServicesSection() {
   }, [projects])
   if (!services.length) return null
 
+  // A last row that is not full is stretched to fill it, so no card is left alone with empty columns beside it.
+  const n = services.length
+  const restLg = n % 3
+  const span = (i: number) =>
+    cn(
+      n % 2 === 1 && i === n - 1 && 'sm:col-span-2',
+      i >= n - restLg ? (restLg === 1 ? 'lg:col-span-6' : 'lg:col-span-3') : 'lg:col-span-2',
+    )
+
   return (
-    <section id="services" className="scroll-mt-20 py-20 md:py-24">
+    <section id="services" className="scroll-mt-20 py-10 md:py-12">
       <div className="container-x">
         <SectionHeading title="App development services" text="Everything you need to take an app from idea to the store: design, development, a backend and admin panel, publishing and updates after launch." />
-        <ul className="mt-10 grid sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-3">
+        {/* Each card spans three shared rows (title, text, app count), so titles, texts and counts line up across a row. */}
+        <ul className="mt-10 grid sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-6">
           {services.map((s, i) => {
             const count = counts.get(s.id) ?? 0
             return (
-              <li key={s.id} className={cn('border-t border-line', i >= 6 && !all && 'max-sm:hidden')}>
-                <Link to={`/work?service=${s.slug}`} className="group -mx-3 flex h-full gap-4 rounded-xl px-3 py-6 transition-colors hover:bg-surface/50">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent-text">
+              <li key={s.id} className={cn('row-span-3 grid grid-rows-subgrid border-t border-line', span(i), i >= 6 && !all && 'max-sm:hidden')}>
+                <Link
+                  to={`/work?service=${s.slug}`}
+                  className="group row-span-3 -mx-3 grid grid-cols-[auto_1fr] grid-rows-subgrid gap-x-4 rounded-xl px-3 py-6 transition-colors hover:bg-surface/50"
+                >
+                  <span className="row-span-3 grid size-11 shrink-0 place-items-center self-start rounded-xl bg-accent-soft text-accent-text">
                     <ServiceIcon name={s.icon} />
                   </span>
-                  <span className="flex flex-col">
-                    <span className="font-bold text-ink group-hover:text-accent-text">{s.name}</span>
-                    <span className="mt-1 text-sm text-ink-muted">{s.description}</span>
-                    {count > 0 && (
-                      <span className="mt-2 text-xs font-semibold text-ink-faint">
-                        {count} {count === 1 ? 'app' : 'apps'}
-                      </span>
-                    )}
-                  </span>
+                  <span className="col-start-2 self-center font-bold text-ink group-hover:text-accent-text">{s.name}</span>
+                  <span className="col-start-2 mt-1 text-sm text-ink-muted">{s.description}</span>
+                  {count > 0 && (
+                    <span className="col-start-2 mt-2 self-end text-xs font-semibold text-ink-faint">
+                      {count} {count === 1 ? 'app' : 'apps'}
+                    </span>
+                  )}
                 </Link>
               </li>
             )
@@ -167,7 +178,7 @@ export function WorkSection() {
   }
 
   return (
-    <section id="work" className="scroll-mt-20 py-6 md:py-10">
+    <section id="work" className="scroll-mt-20 py-10 md:py-12">
       <div className="container-x">
         <SectionHeading
           title="Our apps"
@@ -226,7 +237,7 @@ export function TechStackSection() {
   if (!visible.length) return null
 
   return (
-    <section id="tech" className="scroll-mt-20 py-20 md:py-24">
+    <section id="tech" className="scroll-mt-20 py-10 md:py-12">
       <div className="container-x">
         <SectionHeading title="Technologies we use" text="Proven mobile tools, chosen for each app so it runs smoothly, stays secure and is easy to update." />
         <div className="mt-10 divide-y divide-line border-y border-line">
@@ -239,10 +250,8 @@ export function TechStackSection() {
                     key={t.id}
                     className="group flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-sm font-semibold text-ink-muted transition-colors hover:border-line-strong hover:text-ink"
                   >
-                    <span className="relative size-5">
-                      <TechIcon icon={t.icon} name={t.name} className="absolute inset-0 size-5 transition-opacity group-hover:opacity-0" />
-                      <TechIcon icon={t.icon} name={t.name} color className="absolute inset-0 size-5 opacity-0 transition-opacity group-hover:opacity-100" />
-                    </span>
+                    {/* Brand colours are always on, so every logo is easy to recognise. */}
+                    <TechIcon icon={t.icon} name={t.name} color className="size-5 shrink-0" />
                     {t.name}
                   </li>
                 ))}
@@ -258,24 +267,39 @@ export function TechStackSection() {
 /* ---------------- Process ---------------- */
 export function ProcessSection() {
   const { settings } = useContent()
-  if (!settings.process.length) return null
+  const steps = settings.process
+  if (!steps.length) return null
   return (
-    <section id="process" className="scroll-mt-20 py-6 md:py-10">
+    <section id="process" className="scroll-mt-20 py-10 md:py-12">
       <div className="container-x">
         <SectionHeading title="How we build your app" text="A clear process from the first call to the store launch, so you always know what happens next." />
         <ol className="mt-12 grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
-          {settings.process.map((s, i) => (
-            <li key={i} className="relative flex gap-4">
-              <span className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full border-2 border-accent bg-page text-sm font-extrabold text-accent-text">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <div className="pt-1.5">
-                <h3 className="font-bold text-ink">{s.title}</h3>
-                <p className="mt-1.5 text-sm text-ink-muted">{s.text}</p>
-              </div>
-              {i < settings.process.length - 1 && <span className="absolute left-[21px] top-12 h-[calc(100%-1rem)] w-px bg-line-strong md:hidden" aria-hidden="true" />}
-            </li>
-          ))}
+          {steps.map((s, i) => {
+            const last = i === steps.length - 1
+            // An arrow leads to the next step in the same row (two per row on tablets, three on desktops).
+            const arrowMd = !last && i % 2 === 0
+            const arrowLg = !last && i % 3 !== 2
+            return (
+              <li key={i} className="relative flex gap-4 md:flex-col">
+                <div className="flex items-center">
+                  <span className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full border-2 border-accent bg-page text-sm font-extrabold text-accent-text">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span
+                    className={cn('relative -mr-7 ml-3 hidden h-0 flex-1 border-t-2 border-dashed border-accent/45', arrowMd && 'md:block', arrowLg ? 'lg:block' : 'lg:hidden')}
+                    aria-hidden="true"
+                  >
+                    <ChevronRight className="absolute -right-2 top-1/2 size-4 -translate-y-1/2 text-accent-text" style={{ marginTop: -1 }} />
+                  </span>
+                </div>
+                <div className="pt-1.5 md:pt-0">
+                  <h3 className="font-bold text-ink">{s.title}</h3>
+                  <p className="mt-1.5 text-sm text-ink-muted">{s.text}</p>
+                </div>
+                {!last && <span className="absolute left-[21px] top-12 h-[calc(100%-1rem)] w-px bg-line-strong md:hidden" aria-hidden="true" />}
+              </li>
+            )
+          })}
         </ol>
       </div>
     </section>
@@ -283,21 +307,32 @@ export function ProcessSection() {
 }
 
 /* ---------------- Clients ---------------- */
-function ClientLogo({ name, logo }: { name: string; logo: string }) {
-  const [failed, setFailed] = useState(false)
-  const initials = name
-    .split(/\s+/)
-    .filter((w) => /[A-Za-z0-9]/.test(w[0] ?? ''))
+/** "IUB" → "IUB", "AndroidBull" → "AB", "Raham TV" → "RT" */
+function monogram(name: string) {
+  const words = name.split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w[0] ?? ''))
+  if (words.length === 1) {
+    const caps = words[0]!.match(/[A-Z0-9]/g) ?? []
+    return (caps.length >= 2 ? caps.slice(0, 3).join('') : words[0]!.slice(0, 2)).toUpperCase()
+  }
+  return words
     .slice(0, 2)
     .map((w) => w[0]!.toUpperCase())
     .join('')
+}
+
+function ClientLogo({ name, logo }: { name: string; logo: string }) {
+  const [failed, setFailed] = useState(false)
+  if (!logo || failed) {
+    // A designed monogram badge when there is no logo yet.
+    return (
+      <span className="grid size-16 shrink-0 place-items-center rounded-full bg-[linear-gradient(140deg,var(--accent),var(--accent-deep))] ring-2 ring-line-strong">
+        <span className="text-lg font-extrabold tracking-tight text-on-accent">{monogram(name)}</span>
+      </span>
+    )
+  }
   return (
     <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-white p-1.5 ring-2 ring-line-strong">
-      {logo && !failed ? (
-        <img src={img(logo, 160)} alt="" loading="lazy" className="h-full w-full object-contain" onError={() => setFailed(true)} />
-      ) : (
-        <span className="text-base font-extrabold text-[#a35700]">{initials}</span>
-      )}
+      <img src={img(logo, 160)} alt="" loading="lazy" className="h-full w-full object-contain" onError={() => setFailed(true)} />
     </span>
   )
 }
@@ -309,27 +344,29 @@ export function ClientsSection() {
   if (!visible.length) return null
 
   return (
-    <section id="clients" className="scroll-mt-20 py-20 md:py-24">
+    <section id="clients" className="scroll-mt-20 py-10 md:py-12">
       <div className="container-x">
         <SectionHeading title="Clients we’ve worked with" text="Colleges, departments, media brands and businesses we have built apps and digital products for." />
         <ul className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {visible.map((c) => {
             const site = safeUrl(c.website)
+            // The name takes the free space, so the industry labels line up at the bottom of every card.
             const body = (
               <>
                 <ClientLogo name={c.name} logo={c.logo} />
-                <span className="text-center text-sm font-semibold text-ink">{c.name}</span>
-                {c.industry && <span className="-mt-1 text-xs text-ink-faint">{c.industry}</span>}
+                <span className="flex flex-1 items-center text-center text-sm font-semibold leading-snug text-ink">{c.name}</span>
+                {c.industry && <span className="text-xs text-ink-faint">{c.industry}</span>}
               </>
             )
+            const box = 'flex h-full flex-col items-center gap-2.5 rounded-2xl border border-line bg-surface px-4 py-5'
             return (
               <li key={c.id}>
                 {site ? (
-                  <a href={site} target="_blank" rel="noopener noreferrer" className="flex h-full flex-col items-center gap-3 rounded-2xl border border-line bg-surface p-5 transition-colors hover:border-accent/60">
+                  <a href={site} target="_blank" rel="noopener noreferrer" className={cn(box, 'transition-colors hover:border-accent/60')}>
                     {body}
                   </a>
                 ) : (
-                  <div className="flex h-full flex-col items-center gap-3 rounded-2xl border border-line bg-surface p-5">{body}</div>
+                  <div className={box}>{body}</div>
                 )}
               </li>
             )
@@ -371,7 +408,7 @@ export function CeoSection() {
   const linkedin = safeUrl(ceo.linkedinUrl)
 
   return (
-    <section id="about" className="scroll-mt-20 py-6 md:py-10">
+    <section id="about" className="scroll-mt-20 py-10 md:py-12">
       <div className="container-x">
         <div className="relative overflow-hidden rounded-3xl border border-line bg-surface">
           <div className="pointer-events-none absolute -left-24 -top-24 size-80 rounded-full bg-[radial-gradient(circle,var(--glow),transparent_70%)]" aria-hidden="true" />

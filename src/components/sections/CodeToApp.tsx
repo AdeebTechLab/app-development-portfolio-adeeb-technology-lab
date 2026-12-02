@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { BellRing, Check, CreditCard, Search } from 'lucide-react'
+import { BellRing, CalendarClock, Check, CreditCard, LoaderCircle, Package, Search, Tag } from 'lucide-react'
 import { siAndroid, siApple, siGoogleplay } from 'simple-icons'
 import { cn } from '../../lib/utils'
 
@@ -48,6 +48,13 @@ const ITEMS = [
   { label: 'Support', tone: 'bg-[#efe3ff]' },
 ]
 
+// "Recent" list under the catalog, so the phone screen looks like a complete app.
+const RECENT = [
+  { icon: Package, title: 'Order #1042', meta: 'Out for delivery', tone: 'bg-[#ffe3c2] text-[#a35700]', className: '' },
+  { icon: Tag, title: 'Weekend offer', meta: '20% off all items', tone: 'bg-[#d6ecff] text-[#1f6fb2]', className: '' },
+  { icon: CalendarClock, title: 'Class reminder', meta: 'Today, 4:00 PM', tone: 'bg-[#dff5df] text-[#157a3d]', className: 'max-sm:hidden' },
+]
+
 export function CodeToApp({ file = 'main.dart' }: { file?: string }) {
   const reduced = usePrefersReducedMotion()
   const [typed, setTyped] = useState(reduced ? TOTAL : 0)
@@ -86,24 +93,26 @@ export function CodeToApp({ file = 'main.dart' }: { file?: string }) {
   }, [typed])
   const show = (step: number) => done > step
   const appear = (step: number, from = 'translate-y-2') => (show(step) ? 'translate-y-0 translate-x-0 scale-100 opacity-100' : `${from} opacity-0`)
+  const built = typed >= TOTAL
 
   return (
     <div className="relative mx-auto w-full max-w-[600px]" aria-hidden="true">
       {/* glow */}
       <div className="pointer-events-none absolute -inset-8 rounded-[3rem] bg-[radial-gradient(circle_at_70%_45%,var(--glow),transparent_65%)]" />
 
-      <div className="relative flex items-center">
+      {/* The editor and the phone sit side by side with a gap, so neither covers the other. */}
+      <div className="relative flex items-center gap-3 sm:gap-5">
         {/* code editor */}
-        <div className="relative min-w-0 flex-1 overflow-hidden rounded-2xl border border-white/10 bg-[#1a232c] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.7)]">
-          <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3">
-            <span className="flex gap-1.5">
+        <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#1a232c] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.7)]">
+          <div className="flex items-center gap-3 border-b border-white/10 px-3 py-3 sm:px-4">
+            <span className="flex shrink-0 gap-1.5">
               <span className="size-2.5 rounded-full bg-[#ff5f57]" />
               <span className="size-2.5 rounded-full bg-[#febc2e]" />
               <span className="size-2.5 rounded-full bg-[#28c840]" />
             </span>
             <span className="truncate rounded-md bg-white/5 px-3 py-1 font-mono text-[0.68rem] text-white/60">{file}</span>
           </div>
-          <pre className="min-h-[230px] overflow-hidden bg-black/20 py-4 pl-3 pr-14 font-mono text-[0.62rem] leading-[1.75] sm:min-h-[300px] sm:pl-4 sm:pr-24 sm:text-[0.76rem]">
+          <pre className="min-h-[190px] overflow-hidden bg-black/20 px-3 py-4 font-mono text-[0.62rem] leading-[1.75] sm:min-h-[250px] sm:px-4 sm:text-[0.76rem]">
             {LINES.map((line, i) => {
               let left = visibleByLine[i]!
               const caretHere = typed < TOTAL && i === done
@@ -126,24 +135,42 @@ export function CodeToApp({ file = 'main.dart' }: { file?: string }) {
               )
             })}
           </pre>
+
+          {/* Status bar: the target platforms light up when the "os" line is typed. */}
+          <div className="flex items-center justify-between gap-2 border-t border-white/10 px-3 py-2 sm:px-4">
+            <span className="flex items-center gap-1.5">
+              <span
+                className={cn(
+                  'flex items-center gap-1 rounded-full bg-white/5 px-2 py-0.5 text-[0.55rem] font-bold text-[#3ddc84] ring-1 ring-white/10 transition-all duration-500 sm:text-[0.62rem]',
+                  appear(2, '-translate-x-2'),
+                )}
+              >
+                <SiIcon path={siAndroid.path} className="size-3" />
+                <span className="max-sm:sr-only">Android</span>
+              </span>
+              <span
+                className={cn(
+                  'flex items-center gap-1 rounded-full bg-white/5 px-2 py-0.5 text-[0.55rem] font-bold text-white ring-1 ring-white/10 transition-all delay-150 duration-500 sm:text-[0.62rem]',
+                  appear(2, '-translate-x-2'),
+                )}
+              >
+                <SiIcon path={siApple.path} className="size-3" />
+                <span className="max-sm:sr-only">iOS</span>
+              </span>
+            </span>
+            <span className={cn('flex items-center gap-1 font-mono text-[0.55rem] transition-colors sm:text-[0.62rem]', built ? 'text-[#3ddc84]' : 'text-white/45')}>
+              {built ? <Check className="size-3" /> : <LoaderCircle className="size-3 animate-spin motion-reduce:animate-none" />}
+              {built ? 'Build ready' : 'Building'}
+            </span>
+          </div>
         </div>
 
         {/* the app being built */}
-        <div className="relative z-10 -ml-12 w-[42%] max-w-[210px] shrink-0 sm:-ml-20">
-          {/* platform pills */}
-          <div className="absolute -left-[4.5rem] top-[46%] z-20 flex flex-col items-end gap-1.5 sm:-left-24">
-            <span className={cn('flex items-center gap-1 rounded-full bg-[#1a232c] px-2 py-1 text-[0.55rem] font-bold text-[#3ddc84] shadow-lg ring-1 ring-white/10 transition-all duration-500 sm:text-[0.62rem]', appear(2, '-translate-x-2'))}>
-              <SiIcon path={siAndroid.path} className="size-3" /> Android
-            </span>
-            <span className={cn('flex items-center gap-1 rounded-full bg-[#1a232c] px-2 py-1 text-[0.55rem] font-bold text-white shadow-lg ring-1 ring-white/10 transition-all delay-150 duration-500 sm:text-[0.62rem]', appear(2, '-translate-x-2'))}>
-              <SiIcon path={siApple.path} className="size-3" /> iOS
-            </span>
-          </div>
-
+        <div className="relative z-10 w-[40%] max-w-[210px] shrink-0 sm:w-[38%]">
           <div className="rounded-[1.7rem] border-[3px] border-[#3a4858] bg-[#11171d] p-[5px] shadow-[0_30px_60px_-24px_rgba(0,0,0,0.85)]">
-            <div className="relative aspect-[9/19.5] overflow-hidden rounded-[1.3rem] bg-[#f4f6f8] text-[#222d38]">
+            <div className="relative flex aspect-[9/19.5] flex-col overflow-hidden rounded-[1.3rem] bg-[#f4f6f8] text-[#222d38]">
               {/* status bar + notch */}
-              <div className="flex items-center justify-between px-3 pt-1.5 text-[0.45rem] font-bold text-[#222d38]/70 sm:text-[0.5rem]">
+              <div className="flex shrink-0 items-center justify-between px-3 pt-1.5 text-[0.45rem] font-bold text-[#222d38]/70 sm:text-[0.5rem]">
                 <span>9:41</span>
                 <span className="flex items-center gap-0.5">
                   <span className="h-1.5 w-2.5 rounded-[2px] border border-current" />
@@ -151,7 +178,7 @@ export function CodeToApp({ file = 'main.dart' }: { file?: string }) {
               </div>
               <span className="absolute left-1/2 top-1.5 h-[0.8rem] w-[32%] -translate-x-1/2 rounded-full bg-[#11171d]" />
 
-              <div className={cn('px-2.5 pt-2.5 transition-all duration-500', show(0) ? 'opacity-100' : 'opacity-0')}>
+              <div className={cn('flex min-h-0 flex-1 flex-col overflow-hidden px-2.5 pt-2 transition-all duration-500 sm:pt-2.5', show(0) ? 'opacity-100' : 'opacity-0')}>
                 {/* app bar */}
                 <div className={cn('flex items-center justify-between transition-all duration-500', appear(1, '-translate-y-2'))}>
                   <span className="flex items-center gap-1.5 text-[0.58rem] font-extrabold sm:text-[0.68rem]">
@@ -162,7 +189,7 @@ export function CodeToApp({ file = 'main.dart' }: { file?: string }) {
                 </div>
 
                 {/* signed-in welcome */}
-                <div className={cn('mt-2.5 rounded-xl bg-[#222d38] p-2.5 text-white transition-all duration-500', appear(3))}>
+                <div className={cn('mt-2 rounded-xl bg-[#222d38] p-2 text-white transition-all duration-500 sm:mt-2.5 sm:p-2.5', appear(3))}>
                   <span className="flex items-center gap-1.5">
                     <span className="grid size-5 place-items-center rounded-full bg-[#ff8e01] text-[0.45rem] font-extrabold text-[#1a232c]">SA</span>
                     <span className="min-w-0">
@@ -173,20 +200,41 @@ export function CodeToApp({ file = 'main.dart' }: { file?: string }) {
                 </div>
 
                 {/* catalog */}
-                <div className={cn('mt-2 grid grid-cols-2 gap-1.5 transition-all duration-500', appear(4))}>
+                <div className={cn('mt-1.5 grid grid-cols-2 gap-1 transition-all duration-500 sm:mt-2 sm:gap-1.5', appear(4))}>
                   {ITEMS.map((it) => (
-                    <span key={it.label} className="rounded-lg bg-white p-1.5 shadow-sm">
+                    <span key={it.label} className="rounded-lg bg-white p-1 shadow-sm sm:p-1.5">
                       <span className={cn('block h-5 rounded-md sm:h-7', it.tone)} />
                       <span className="mt-1 block text-[0.45rem] font-bold sm:text-[0.52rem]">{it.label}</span>
                     </span>
                   ))}
+                </div>
+
+                {/* recent activity fills the rest of the screen */}
+                <div className={cn('mt-2.5 min-h-0 flex-1 overflow-hidden transition-all delay-200 duration-500', appear(4))}>
+                  <span className="flex items-center justify-between text-[0.48rem] font-extrabold sm:text-[0.56rem]">
+                    Recent
+                    <span className="font-bold text-[#a35700]">See all</span>
+                  </span>
+                  <span className="mt-1.5 flex flex-col gap-1.5">
+                    {RECENT.map((r) => (
+                      <span key={r.title} className={cn('flex items-center gap-1.5 rounded-lg bg-white p-1.5 shadow-sm', r.className)}>
+                        <span className={cn('grid size-5 shrink-0 place-items-center rounded-md sm:size-6', r.tone)}>
+                          <r.icon className="size-2.5 sm:size-3" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-[0.45rem] font-bold sm:text-[0.54rem]">{r.title}</span>
+                          <span className="block truncate text-[0.4rem] text-[#5b6570] sm:text-[0.48rem]">{r.meta}</span>
+                        </span>
+                      </span>
+                    ))}
+                  </span>
                 </div>
               </div>
 
               {/* payments */}
               <span
                 className={cn(
-                  'absolute inset-x-2.5 bottom-6 flex items-center justify-center gap-1 rounded-lg bg-[#ff8e01] py-1.5 text-[0.52rem] font-extrabold text-[#1a232c] shadow transition-all duration-500 sm:text-[0.6rem]',
+                  'mx-2.5 mb-4 mt-1.5 flex shrink-0 items-center justify-center gap-1 rounded-lg bg-[#ff8e01] py-1.5 text-[0.52rem] font-extrabold text-[#1a232c] shadow transition-all duration-500 sm:mb-6 sm:mt-2 sm:text-[0.6rem]',
                   appear(5),
                 )}
               >

@@ -36,7 +36,7 @@ export function ProjectCard({ project, category, className, preview }: { project
         <p className="line-clamp-2 text-sm text-ink-muted">{project.summary}</p>
         <div className="mt-auto flex items-center justify-between gap-3 pt-3">
           {project.platforms.length > 0 ? (
-            <PlatformList platforms={project.platforms} className="min-w-0 text-xs font-semibold text-ink-faint" />
+            <PlatformList platforms={project.platforms} max={2} className="min-w-0 overflow-hidden text-xs font-semibold text-ink-faint" />
           ) : (
             <p className="truncate text-xs text-ink-faint">{project.technologies.slice(0, 3).join(', ')}</p>
           )}

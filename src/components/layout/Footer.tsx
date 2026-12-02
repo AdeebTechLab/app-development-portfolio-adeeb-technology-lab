@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { Clock, Mail, MapPin, Phone } from 'lucide-react'
 import { useContent } from '../../hooks/useContent'
 import { useWhatsApp } from '../../hooks/useWhatsApp'
-import { safeUrl } from '../../lib/utils'
+import { formatPhone, safeUrl, telHref } from '../../lib/utils'
 import { BrandIcon } from '../icons/BrandIcon'
 import { Logo } from './Logo'
 
@@ -72,8 +72,8 @@ export function Footer() {
 
         <div>
           <h2 className="text-sm font-bold text-ink">App services</h2>
-          <ul className="mt-4 space-y-2.5 text-sm">
-            {services.slice(0, 7).map((s) => (
+          <ul className="mt-4 space-y-2 text-sm">
+            {services.map((s) => (
               <li key={s.id}>
                 <Link to={`/work?service=${s.slug}`} className="text-ink-muted hover:text-accent-text">
                   {s.name}
@@ -89,7 +89,7 @@ export function Footer() {
             <li>
               <a href={wa.link()} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 hover:text-accent-text">
                 <BrandIcon name="whatsapp" className="mt-0.5 size-4 shrink-0 text-whatsapp" />
-                WhatsApp {settings.whatsappDisplay}
+                WhatsApp {formatPhone(settings.whatsappDisplay)}
               </a>
             </li>
             {settings.email && (
@@ -106,9 +106,9 @@ export function Footer() {
                 <span>
                   <span className="font-semibold text-ink">{o.city}</span>
                   {o.phone && (
-                    <a href={`tel:${o.phone.replace(/[^\d+]/g, '')}`} className="ml-1 hover:text-accent-text">
+                    <a href={telHref(o.phone)} className="ml-1 whitespace-nowrap hover:text-accent-text">
                       <Phone className="mb-0.5 mr-1 inline size-3.5" aria-hidden="true" />
-                      {o.phone}
+                      {formatPhone(o.phone)}
                     </a>
                   )}
                 </span>

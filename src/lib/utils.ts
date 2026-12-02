@@ -48,6 +48,22 @@ export function formatBytes(bytes: number) {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
 
+/**
+ * Shows Pakistani numbers in one style: "0339 3900444", "923393900444" and "+92 339 3900444" all become
+ * "+92 339 3900444". Other numbers are shown as they were entered.
+ */
+export function formatPhone(raw: string) {
+  const d = raw.replace(/\D/g, '')
+  const local = d.length === 11 && d.startsWith('0') ? d.slice(1) : d.length === 12 && d.startsWith('92') ? d.slice(2) : ''
+  return local ? `+92 ${local.slice(0, 3)} ${local.slice(3)}` : raw.trim()
+}
+
+/** tel: link for a phone number, in international format when it is a Pakistani number. */
+export function telHref(raw: string) {
+  const shown = formatPhone(raw)
+  return `tel:${shown.replace(/[^\d+]/g, '')}`
+}
+
 export function whatsappLink(number: string, message: string) {
   return `https://wa.me/${number.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`
 }

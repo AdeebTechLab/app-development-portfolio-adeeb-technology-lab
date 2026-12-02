@@ -2,11 +2,21 @@ import { useState, type FormEvent } from 'react'
 import { Clock, Mail, MapPin, Phone } from 'lucide-react'
 import { useContent } from '../../hooks/useContent'
 import { useWhatsApp } from '../../hooks/useWhatsApp'
+import { formatPhone, telHref } from '../../lib/utils'
 import { BrandIcon } from '../icons/BrandIcon'
 import { SectionHeading } from './HomeSections'
 
 type Form = { name: string; phone: string; email: string; service: string; message: string }
 const EMPTY: Form = { name: '', phone: '', email: '', service: '', message: '' }
+
+/** Orange star next to required fields; screen readers get "required" from the field itself. */
+function Required() {
+  return (
+    <span className="text-accent-text" aria-hidden="true">
+      *
+    </span>
+  )
+}
 
 export function ContactSection({ defaultService = '' }: { defaultService?: string }) {
   const { settings, services } = useContent()
@@ -63,7 +73,7 @@ export function ContactSection({ defaultService = '' }: { defaultService?: strin
     ) : null
 
   return (
-    <section id="contact" className="scroll-mt-20 py-20 md:py-24">
+    <section id="contact" className="scroll-mt-20 pb-2 pt-10 md:pb-4 md:pt-12">
       <div className="container-x">
         <SectionHeading
           title="Let’s build your app"
@@ -72,19 +82,33 @@ export function ContactSection({ defaultService = '' }: { defaultService?: strin
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[1.35fr_1fr]">
           <form onSubmit={sendWhatsApp} noValidate className="card space-y-5 p-6 sm:p-8">
+            <p className="text-xs text-ink-faint">
+              Fields marked <Required /> are required.
+            </p>
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
                 <label htmlFor="c-name" className="field-label">
-                  Your name
+                  Your name <Required />
                 </label>
-                <input id="c-name" className="input" value={form.name} onChange={set('name')} autoComplete="name" aria-invalid={!!errors.name} aria-describedby={errors.name ? 'c-name-err' : undefined} />
+                <input
+                  id="c-name"
+                  className="input"
+                  value={form.name}
+                  onChange={set('name')}
+                  autoComplete="name"
+                  placeholder="e.g. Ali Khan"
+                  required
+                  aria-required="true"
+                  aria-invalid={!!errors.name}
+                  aria-describedby={errors.name ? 'c-name-err' : undefined}
+                />
                 {err('name')}
               </div>
               <div>
                 <label htmlFor="c-phone" className="field-label">
                   Phone or WhatsApp <span className="font-normal text-ink-faint">(optional)</span>
                 </label>
-                <input id="c-phone" className="input" type="tel" inputMode="tel" value={form.phone} onChange={set('phone')} autoComplete="tel" />
+                <input id="c-phone" className="input" type="tel" inputMode="tel" value={form.phone} onChange={set('phone')} autoComplete="tel" placeholder="e.g. +92 300 1234567" />
               </div>
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
@@ -92,7 +116,17 @@ export function ContactSection({ defaultService = '' }: { defaultService?: strin
                 <label htmlFor="c-email" className="field-label">
                   Email <span className="font-normal text-ink-faint">(optional)</span>
                 </label>
-                <input id="c-email" className="input" type="email" value={form.email} onChange={set('email')} autoComplete="email" aria-invalid={!!errors.email} aria-describedby={errors.email ? 'c-email-err' : undefined} />
+                <input
+                  id="c-email"
+                  className="input"
+                  type="email"
+                  value={form.email}
+                  onChange={set('email')}
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  aria-invalid={!!errors.email}
+                  aria-describedby={errors.email ? 'c-email-err' : undefined}
+                />
                 {err('email')}
               </div>
               <div>
@@ -111,7 +145,7 @@ export function ContactSection({ defaultService = '' }: { defaultService?: strin
             </div>
             <div>
               <label htmlFor="c-message" className="field-label">
-                About your app
+                About your app <Required />
               </label>
               <textarea
                 id="c-message"
@@ -120,6 +154,8 @@ export function ContactSection({ defaultService = '' }: { defaultService?: strin
                 value={form.message}
                 onChange={set('message')}
                 placeholder="What should your app do, who will use it, Android or iOS (or both), and when do you need it?"
+                required
+                aria-required="true"
                 aria-invalid={!!errors.message}
                 aria-describedby={errors.message ? 'c-message-err' : undefined}
               />
@@ -153,7 +189,7 @@ export function ContactSection({ defaultService = '' }: { defaultService?: strin
               </span>
               <span>
                 <span className="block font-bold text-ink">WhatsApp</span>
-                <span className="text-sm text-ink-muted">{settings.whatsappDisplay}</span>
+                <span className="text-sm text-ink-muted">{formatPhone(settings.whatsappDisplay)}</span>
               </span>
             </a>
             {settings.email && (
@@ -181,8 +217,8 @@ export function ContactSection({ defaultService = '' }: { defaultService?: strin
                 {o.phone && (
                   <p className="mt-2 flex gap-3 text-sm text-ink-muted">
                     <Phone className="mt-0.5 size-4 shrink-0 text-accent-text" aria-hidden="true" />
-                    <a href={`tel:${o.phone.replace(/[^\d+]/g, '')}`} className="hover:text-accent-text">
-                      {o.phone}
+                    <a href={telHref(o.phone)} className="hover:text-accent-text">
+                      {formatPhone(o.phone)}
                     </a>
                   </p>
                 )}

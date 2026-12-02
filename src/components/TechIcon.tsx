@@ -36,15 +36,22 @@ export const TECH_ICONS: Record<string, SI> = {
   googlesearchconsole: siGooglesearchconsole,
 }
 
-/** Very dark brand colours (Next.js, Express…) would disappear on the dark theme, so those use the text colour. */
+/**
+ * Very dark brand colours would disappear on the dark theme.
+ * Black and grey logos (Next.js, Express…) use the text colour; dark coloured ones (SQLite navy…) are mixed
+ * with the text colour, which lightens them on the dark theme and keeps them dark on the light theme.
+ */
 function readable(hex: string) {
   const n = parseInt(hex, 16)
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+  const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+  const [r, g, b] = rgb.map((v) => {
     const c = v / 255
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
   })
   const lum = 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
-  return lum > 0.1 ? `#${hex}` : 'currentColor'
+  if (lum > 0.1) return `#${hex}`
+  const saturated = Math.max(...rgb) - Math.min(...rgb) > 40
+  return saturated ? `color-mix(in srgb, #${hex} 55%, var(--ink))` : 'currentColor'
 }
 
 export function TechIcon({ icon, name, className = 'size-6', color = false }: { icon: string; name: string; className?: string; color?: boolean }) {
@@ -64,7 +71,7 @@ export function TechIcon({ icon, name, className = 'size-6', color = false }: { 
     )
   }
   return (
-    <svg viewBox="0 0 24 24" className={className} fill={color ? readable(si.hex) : 'currentColor'} aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" style={color ? { fill: readable(si.hex) } : undefined} aria-hidden="true">
       <path d={si.path} />
     </svg>
   )
