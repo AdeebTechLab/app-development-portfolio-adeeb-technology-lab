@@ -549,7 +549,7 @@
     {
       "id": "client-5",
       "name": "IUB",
-      "logo": "",
+      "logo": "/clients/iub.png",
       "website": "",
       "industry": "Education",
       "testimonial": null,
@@ -559,7 +559,7 @@
     {
       "id": "client-6",
       "name": "AndroidBull",
-      "logo": "",
+      "logo": "/clients/androidbull.svg",
       "website": "",
       "industry": "Technology",
       "testimonial": null,
